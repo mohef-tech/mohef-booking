@@ -25,12 +25,7 @@ PostgreSQL 16 berjalan pada port host `5433` (memetakan ke `5432` kontainer) aga
    docker compose ps
    ```
 
-Default kredensial lokal (sesuai `.env.example`):
-- Host: `localhost`
-- Port: `5433`
-- Database: `mohef_booking_db`
-- User: `booking_admin`
-- Password: `booking123`
+Kredensial database lokal diatur lewat file `.env` (disalin dari `.env.example`) dan tidak ditulis di README ini.
 
 ## Struktur Folder `docs/`
 
