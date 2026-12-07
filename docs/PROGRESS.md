@@ -67,3 +67,16 @@
   - Menghubungkan pemancar event SSE ke seluruh perubahan status pada `BookingsService`, `BookingOperationsService`, `PaymentsService`, dan `BookingAutomationService`.
   - Membuat modul `worker` (`WorkerModule`, `BookingAutomationService` dengan `@Interval(15000)`, dan `WorkerController` `POST /api/worker/sweep`) untuk sweep atomik hold DP kedaluwarsa (`Payment.status = EXPIRED`, `Booking.status = CANCELLED`, event `DP_EXPIRED`) serta sweep no-show batas check-in (`Booking.status = NO_SHOW`, mempertahankan DP, membuka kembali slot sisa `>= 30 menit` atau memblokir sisa `< 30 menit` melalui `ScheduleBlock`, event `SLOT_RELEASED_NO_SHOW`).
   - Menambahkan unit test (`realtime-events.service.spec.ts`, `booking-automation.service.spec.ts`) serta e2e test (`test/worker-realtime.e2e-spec.ts`) untuk skenario penerimaan PRD dan stream SSE. Terverifikasi 0 error melalui `npm test`, `npm run test:e2e`, dan `npm run build`.
+
+
+## Setup & Verifikasi Lingkungan Lokal macOS Tahoe
+- **Status:** Selesai (2026-12-07)
+- **Ringkasan Perubahan:**
+  - Sinkronisasi repositori lokal ke commit terbaru (`d6a4351` pada branch `main`).
+  - Membuat file konfigurasi lokal `.env`, `backend/.env`, dan `frontend/.env.local` dengan kredensial acak baru (terisolasi dari Git).
+  - Menjalankan layanan PostgreSQL 16 (`mohef-booking-postgres`) melalui OrbStack Docker Compose pada port `5433` (berjalan paralel tanpa bentrok dengan container `mohef-absensi` di port `5432`) serta memverifikasi ekstensi `btree_gist`.
+  - Mengunci versi Node.js per proyek (`v22.23.5` via `fnm`) dengan menambahkan `backend/.node-version` dan `frontend/.node-version`, serta memasang seluruh dependensi secara lokal di masing-masing folder (`npm ci`).
+  - Menerapkan migrasi database (`prisma migrate deploy`), menjalankan seed data awal (`Mohef PlayStation`: 6 unit & 4 matriks tarif), serta memverifikasi server Backend (`http://localhost:4000/api`) dan Frontend (`http://localhost:3000`) berjalan normal.
+- **Kondisi Terkini & Langkah Berikutnya:**
+  - Seluruh fondasi infrastruktur dan logika inti **Backend (Tahap 2 Langkah 1–5)** sudah selesai dan terverifikasi berjalan lokal.
+  - Siap masuk ke **Tahap 3 — Langkah 1**: penyusunan dan persetujuan `docs/DESIGN_DIRECTION.md` sebelum mulai membangun antarmuka multi-peran di `frontend/` (`/`, `/b/[code]`, `/kasir`, `/admin`).
