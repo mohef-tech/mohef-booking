@@ -84,5 +84,43 @@
 - **Status:** Selesai (2026-12-08)
 - **Ringkasan Perubahan:**
   - Menyusun dan mengunci `docs/DESIGN_DIRECTION.md` berisi 13 token warna CSS (`--bg: #F8F5F0` sampai `--border: #DED6C8`), rasio proporsi 60/30/10, pemetaan status slot (`Tersedia`, `Terpilih`, `Terisi`, `HOLD/DP`, `Konflik`), aturan kontras aksesibilitas (termasuk pembatasan `--text-muted` hanya di atas `--bg` dan `--surface`, bukan `--surface-tint`), tipografi (`Playfair Display` + `Plus Jakarta Sans` dengan `tabular-nums`), hierarki pelanggan-dulu dan konsol kasir lebih tenang, serta pola tata letak 4 rute utama (`/`, `/b/[code]`, `/kasir`, `/admin`) yang telah diverifikasi terhadap `docs/PRD_v0.2.md`.
-- **Kondisi Terkini & Langkah Berikutnya:**
-  - Menunggu instruksi user untuk masuk ke **Tahap 3 - Langkah 2** (implementasi token global & fondasi UI di `frontend/`).
+
+## Tahap 3 - Langkah 2: Sinkronisasi Kontrak Status & Token Global/Tipografi (`frontend/`)
+- **Status:** Selesai (2026-12-08)
+- **Ringkasan Perubahan:**
+  - **Langkah 2a:** Menetapkan `CONFLICT_ADMIN` sebagai satu-satunya sumber kebenaran pada `frontend/src/types/booking.ts` dan `docs/DESIGN_DIRECTION.md` (selaras skema Prisma & backend).
+  - **Langkah 2b:** Menerapkan 13 token warna terkunci, grid spasi kelipatan 4px (`--space-1` s/d `--space-12`), nested radius, motion tokens, aksesibilitas fokus (`--forest`), serta kelas `.tabular-nums` pada `frontend/src/app/globals.css`. Memuat `Playfair Display` (500, 600) dan `Plus Jakarta Sans` (400, 500, 600) melalui `next/font/google` di `frontend/src/app/layout.tsx`, serta menyelaraskan `frontend/src/app/placeholder.module.css` (tanpa Tailwind CSS maupun inline style).
+  - Terverifikasi 0 error melalui `npx tsc --noEmit`, `npm run lint`, dan `npm run build` di `frontend/`.
+
+## Rencana Berikutnya
+
+### (a) Langkah yang Sudah Selesai, Commit, & Hasil Verifikasi
+- **Fondasi Infrastruktur, Scaffold Backend/Frontend, & Backend Tahap 2 Langkah 1–5:** Commit `4518375`, `0690af6`, `03c149b`, `d6a4351` (branch `main`, ter-push). Verifikasi: migrasi Prisma + exclusion constraint GiST, seed `Mohef PlayStation` (6 unit, 4 matriks tarif), `npm test`, `npm run test:e2e`, `npm run build` backend lulus; `npm run lint` & `npm run build` frontend lulus.
+- **Setup & Verifikasi Lingkungan Lokal macOS Tahoe:** Commit `4ef4871` (branch `main`, ter-push). Verifikasi: PostgreSQL 16 port `5433` via OrbStack paralel dengan `mohef-absensi` (`5432`), Node `v22.23.5` per proyek via `fnm`, migrasi + seed, backend `:4000` dan frontend `:3000` berjalan normal.
+- **Tahap 3 Langkah 1 (`docs/DESIGN_DIRECTION.md`) & Langkah 2a (`CONFLICT_ADMIN`):** Commit `32087a1` (branch `main`, ter-push). Verifikasi: 13 token warna terkunci + aturan kontras diverifikasi terhadap `docs/PRD_v0.2.md`, nol sisa `CONFLICT_REVIEW` di `frontend/` dan `docs/DESIGN_DIRECTION.md`, `npx tsc --noEmit` lulus.
+- **Tahap 3 Langkah 2b (Token Global & Tipografi `frontend/`):** Selesai (2026-12-08), **belum di-commit / belum di-push** (working tree: `frontend/src/app/globals.css`, `frontend/src/app/layout.tsx`, `frontend/src/app/placeholder.module.css`, `docs/PROGRESS.md`, serta penambahan protokol di `AGENTS.md`). Verifikasi: `npx tsc --noEmit` (0 error), `npm run lint` (0 warning, 0 error), dan `npm run build` (`next build` 16.4.6 Turbopack, 5/5 rute terkompilasi) lulus.
+
+### (b) Langkah Berikutnya yang Diusulkan (Berurutan, Satu per Satu)
+1. **Tahap 3 - Langkah 3a — Rute `/` Langkah 1 (Pilih Tipe & Unit):** Membangun shell Portal Pelanggan (header `--forest`, akses "Cek Kode Booking" menuju `/b/[code]`, indikator progres 4 langkah) dan layar Langkah 1 untuk memilih tipe `Reguler`/`VIP` (badge `--burgundy`) serta opsi `Bebas (Alokasi Otomatis)` atau nomor unit spesifik dari API (`GET /api/settings`, `GET /api/units`, `GET /api/rate-rules`).
+2. **Tahap 3 - Langkah 3b — Rute `/` Langkah 2 (Pilih Tanggal & Durasi):** Pemilih tanggal dengan label otomatis `Tarif Hari Biasa` atau `Tarif Hari Minggu` serta pemilih durasi kelipatan 30 menit (`30 mnt`, `1 jam`, `1,5 jam`, `2 jam`, `3 jam`, dan stepper `+/- 30 mnt`).
+3. **Tahap 3 - Langkah 3c — Rute `/` Langkah 3 (Pilih Jam Mulai):** Grid slot 30 menit terhubung ke `GET /api/availability/calendar` dan `GET /api/availability/check` memakai pemetaan warna status terkunci (`#DCEFE2` tersedia + centang, `#C9A24B` terpilih, `#6E1F2F` terisi, `#A8643A` HOLD/DP), hanya mengizinkan jam mulai yang mencukupi durasi terpilih tanpa bentrok.
+4. **Tahap 3 - Langkah 3d — Rute `/` Langkah 4 (Data Pelanggan & Ringkasan DP 50%):** Formulir Nama + WhatsApp tanpa login, kartu ringkasan berlatar `--forest` / `--forest-surface` dengan sorotan DP 50% `--gold`, batas check-in `+15 menit`, ketentuan DP hangus bila *no-show*, dan tombol utama `--gold` memanggil `POST /api/bookings/online` lalu mengarahkan ke `/b/[code]`.
+5. **Tahap 3 - Langkah 4 — Rute `/b/[code]` (Tiket & Status Booking Publik):** Kartu tiket status real-time via SSE (`/api/events/stream`), hitung mundur `HOLD_DP`/`CONFIRMED`/`PLAYING`, simulasi pembayaran DP, rincian pelunasan 50%, dan alur *reschedule* mandiri (maksimal 1x, >= 60 menit sebelum mulai).
+6. **Tahap 3 - Langkah 5 — Rute `/kasir` (Workspace Operasional Kasir):** Top bar `--forest` (`56px`), banner peringatan tenggang menit ke-15, timeline grid 30 menit sticky, side drawer aksi cepat (`check-in`, `start-play`, `extend-grace`, `extend-duration`, `move-unit`, `reschedule`, `complete`), modal Walk-in 100% & Booking Jadwal DP 50% dengan input nominal ribuan ala ATM, dan sinkronisasi SSE live.
+7. **Tahap 3 - Langkah 6 — Rute `/admin` (Workspace Pengelola & Admin):** Sidebar `--forest` (`220px` desktop, tab horizontal mobile/tablet) dengan 4 modul V1: Antrean Konflik (`CONFLICT_ADMIN`), Manajemen Unit, 4 Matriks Tarif (grid 2x2 dengan pratinjau tarif 30 menit), serta Blokir Jadwal & Jam Operasional.
+
+### (c) Keputusan yang Sudah Terkunci
+- **Desain & Styling:** `docs/DESIGN_DIRECTION.md` terkunci — 13 token warna CSS (`--bg` sampai `--border`), proporsi 60/30/10, `Playfair Display` + `Plus Jakarta Sans` via `next/font/google`, `tabular-nums` untuk seluruh angka/jam/timer/Rupiah, Vanilla CSS + CSS Modules (tanpa Tailwind CSS dan tanpa inline style untuk token warna).
+- **Kontrak Status Konflik:** `CONFLICT_ADMIN` adalah satu-satunya nilai status konflik pada skema Prisma, backend, `frontend/src/types/booking.ts`, dan `docs/DESIGN_DIRECTION.md`.
+- **Arsitektur & Batasan Perubahan:** Decoupled Monorepo (`backend/` dan `frontend/` hanya berkomunikasi via REST API & SSE); backend dan kontrak API tidak diubah tanpa persetujuan user.
+- **Lingkungan Lokal:** macOS Tahoe Intel tanpa Homebrew, Node `v22.23.5` per proyek via `fnm`, PostgreSQL 16 di port `5433` (terisolasi dari `mohef-absensi` port `5432`).
+
+### (d) Pertanyaan & Item Terbuka (Beserta Rekomendasi)
+- **Rekonsiliasi nama status di `docs/PRD_v0.2.md`:** `docs/PRD_v0.2.md` (baris 124 dan 134) masih menulis `CONFLICT_REVIEW`, sedangkan Prisma, backend, dan frontend memakai `CONFLICT_ADMIN`. **Rekomendasi:** Pertahankan `docs/PRD_v0.2.md` tidak diubah selama pembangunan 4 rute frontend, lalu rekonsiliasi `CONFLICT_REVIEW` menjadi `CONFLICT_ADMIN` sekaligus setelah Tahap 3 selesai atas arahan user.
+- **Mekanisme Login Gate `/kasir` & `/admin`:** `docs/PRD_v0.2.md` dan `docs/DESIGN_DIRECTION.md` mencantumkan login Username/Email & Password untuk Kasir/Admin, sementara Tahap 2 backend belum memiliki modul autentikasi. **Rekomendasi:** Selesaikan rute publik pelanggan (`/` dan `/b/[code]`) terlebih dahulu; sebelum memulai `/kasir`, tetapkan apakah memakai endpoint auth backend baru atau gerbang sesi sementara V1.
+
+### Status Serah Terima Terakhir (2026-12-08)
+- **Commit terakhir (`HEAD`):** `32087a1` (`main`, sinkron dengan `origin/main`).
+- **File berubah belum ter-commit:** `AGENTS.md`, `docs/PROGRESS.md`, `frontend/src/app/globals.css`, `frontend/src/app/layout.tsx`, `frontend/src/app/placeholder.module.css`.
+- **Sudah terverifikasi:** `npx tsc --noEmit`, `npm run lint`, `npm run build` di `frontend/`.
+- **Belum dikerjakan:** Pembangunan 4 rute antarmuka frontend (dimulai dari Tahap 3 - Langkah 3a: rute `/` Langkah 1).
