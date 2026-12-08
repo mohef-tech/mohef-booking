@@ -8,7 +8,7 @@ export type BookingStatus =
   | "COMPLETED"
   | "NO_SHOW"
   | "CANCELLED"
-  | "CONFLICT_REVIEW";
+  | "CONFLICT_ADMIN";
 
 export type BookingChannel = "ONLINE" | "CHAT" | "WALK_IN";
 

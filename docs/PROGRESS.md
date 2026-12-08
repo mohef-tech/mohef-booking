@@ -79,4 +79,10 @@
   - Menerapkan migrasi database (`prisma migrate deploy`), menjalankan seed data awal (`Mohef PlayStation`: 6 unit & 4 matriks tarif), serta memverifikasi server Backend (`http://localhost:4000/api`) dan Frontend (`http://localhost:3000`) berjalan normal.
 - **Kondisi Terkini & Langkah Berikutnya:**
   - Seluruh fondasi infrastruktur dan logika inti **Backend (Tahap 2 Langkah 1–5)** sudah selesai dan terverifikasi berjalan lokal.
-  - Siap masuk ke **Tahap 3 — Langkah 1**: penyusunan dan persetujuan `docs/DESIGN_DIRECTION.md` sebelum mulai membangun antarmuka multi-peran di `frontend/` (`/`, `/b/[code]`, `/kasir`, `/admin`).
+
+## Tahap 3 - Langkah 1: Penyusunan & Persetujuan Arah Desain (`docs/DESIGN_DIRECTION.md`)
+- **Status:** Selesai (2026-12-08)
+- **Ringkasan Perubahan:**
+  - Menyusun dan mengunci `docs/DESIGN_DIRECTION.md` berisi 13 token warna CSS (`--bg: #F8F5F0` sampai `--border: #DED6C8`), rasio proporsi 60/30/10, pemetaan status slot (`Tersedia`, `Terpilih`, `Terisi`, `HOLD/DP`, `Konflik`), aturan kontras aksesibilitas (termasuk pembatasan `--text-muted` hanya di atas `--bg` dan `--surface`, bukan `--surface-tint`), tipografi (`Playfair Display` + `Plus Jakarta Sans` dengan `tabular-nums`), hierarki pelanggan-dulu dan konsol kasir lebih tenang, serta pola tata letak 4 rute utama (`/`, `/b/[code]`, `/kasir`, `/admin`) yang telah diverifikasi terhadap `docs/PRD_v0.2.md`.
+- **Kondisi Terkini & Langkah Berikutnya:**
+  - Menunggu instruksi user untuk masuk ke **Tahap 3 - Langkah 2** (implementasi token global & fondasi UI di `frontend/`).
